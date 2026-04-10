@@ -1,0 +1,19 @@
+[package]
+name = "oak"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0"
+clap = { version = "4.5", features = ["derive"] }
+git2 = "0.20"
+globset = "0.4"
+serde = "1.0"
+serde_derive = "1.0"
+tempfile = "3.13"
+thiserror = "2.0"
+time = { version = "0.3", features = ["formatting"] }
+toml = "0.8"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["fmt", "json", "time"] }
+walkdir = "2.5"
