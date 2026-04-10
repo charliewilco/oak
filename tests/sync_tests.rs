@@ -285,8 +285,70 @@ exclude = ["secrets/"]
     assert!(output.status.success());
     assert_eq!(
         String::from_utf8_lossy(&output.stdout),
-        "No rule violations found.\n"
+        "No excluded files matched.\n"
     );
+}
+
+#[test]
+fn check_exits_zero_and_reports_matching_exclusions() {
+    let source = tempdir().expect("source dir");
+    init_source_repo(source.path());
+    write_file(source.path(), "secrets/token.txt", "secret");
+    write_file(source.path(), "src/lib.rs", "pub fn visible() {}");
+    write_config(
+        source.path(),
+        r#"
+[repo]
+source = "."
+target = "unused"
+
+[sync]
+strategy = "full"
+
+[rules]
+exclude = ["secrets/"]
+"#,
+    );
+
+    let output = Command::new(env!("CARGO_BIN_EXE_oak"))
+        .current_dir(source.path())
+        .arg("check")
+        .output()
+        .expect("run oak check");
+
+    assert!(output.status.success());
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        "secrets/token.txt (matched: secrets/)\n"
+    );
+}
+
+#[test]
+fn check_exits_one_on_malformed_config() {
+    let source = tempdir().expect("source dir");
+    init_source_repo(source.path());
+    write_config(
+        source.path(),
+        r#"
+[repo]
+source = "."
+target = "unused"
+
+[sync]
+strategy = "subtree"
+"#,
+    );
+
+    let output = Command::new(env!("CARGO_BIN_EXE_oak"))
+        .current_dir(source.path())
+        .arg("check")
+        .output()
+        .expect("run oak check");
+
+    assert_eq!(output.status.code(), Some(1));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("Configuration error"));
+    assert!(stderr.contains("sync.subtree"));
 }
 
 #[test]

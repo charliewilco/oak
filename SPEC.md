@@ -268,7 +268,7 @@ Exit codes:
 
 - `0` — Sync succeeded (or dry-run completed).
 - `1` — Configuration error.
-- `2` — Rule violation detected during pre-push check.
+- `2` — Reserved for future strict rule-policy violations; not emitted by current v1 commands.
 - `3` — Git or remote operation failure.
 
 ### 7.3 `oak check`
@@ -284,7 +284,8 @@ Behavior:
 - Loads and validates `oak.toml`.
 - Resolves the candidate file list.
 - Reports which files would be excluded and by which rule.
-- Exits nonzero if any required config fields are missing or malformed.
+- Exits successfully when config is valid, even if excluded files are found.
+- Exits nonzero only if required config fields are missing or malformed.
 - Does not connect to any remote.
 
 ### 7.4 `oak status`
