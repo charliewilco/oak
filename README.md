@@ -120,6 +120,8 @@ Check config and exclusions locally:
 oak check [--config ./oak.toml]
 ```
 
+`oak check` is informational on valid config: it reports matched exclusions and still exits successfully.
+
 Show publishable changes since the last successful sync:
 
 ```bash
@@ -167,7 +169,7 @@ When `preserve_history = true`, `oak` rebuilds filtered public history by replay
 
 - `0`: success
 - `1`: configuration error
-- `2`: rule violation
+- `2`: reserved for future strict rule-policy violations; not emitted by current commands
 - `3`: Git or remote failure
 
 ## Local State
@@ -180,6 +182,7 @@ After a successful live sync, `oak` records the current source HEAD in `.oak_sta
 - `preserve_history = true` rebuilds filtered public history and currently rejects merge commits.
 - Git submodules are not supported in preserved-history mode.
 - `oak` applies explicit exclusion rules; it is not a secret scanner.
+- Excluded files reported by `oak check` are expected policy matches, not command failures.
 
 ## End-to-End Example
 

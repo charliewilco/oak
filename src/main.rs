@@ -132,7 +132,7 @@ fn check_command(config_path: &Path) -> Result<()> {
     let prepared = WorkspacePreparer::prepare(&config, true).context("failed to evaluate rules")?;
 
     if prepared.excluded.is_empty() {
-        println!("No rule violations found.");
+        println!("No excluded files matched.");
         info!(
             event = "check_completed",
             strategy = %strategy_label(&config),
@@ -150,11 +150,13 @@ fn check_command(config_path: &Path) -> Result<()> {
         );
     }
 
-    Err(OakError::RuleViolation {
-        path: prepared.excluded[0].path.display().to_string(),
-        rule: prepared.excluded[0].matched_rule.clone(),
-    }
-    .into())
+    info!(
+        event = "check_completed",
+        strategy = %strategy_label(&config),
+        files_staged = prepared.result.files_staged,
+        files_excluded = prepared.result.files_excluded
+    );
+    Ok(())
 }
 
 fn status_command(config_path: &Path) -> Result<()> {
